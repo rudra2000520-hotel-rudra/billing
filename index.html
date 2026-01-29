@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Web POS System</title>
+<style>
+body { font-family: Arial; text-align: center; margin: 20px; }
+.table { display:inline-block; border: 2px solid #333; border-radius: 5px; padding: 10px; margin: 10px; width:150px; }
+.Free { background-color: green; color:white; }
+.Running { background-color: orange; color:white; }
+.Billed { background-color: blue; color:white; }
+button { margin: 5px; padding: 5px 10px; }
+</style>
+</head>
+<body>
+<h1>POS System</h1>
+<div id="tables"></div>
+
+<script>
+// --------------------------
+// Data
+// --------------------------
+let tables = {
+    "Table 1": {status: "Free", order: [], total: 0},
+    "Table 2": {status: "Free", order: [], total: 0},
+    "Table 3": {status: "Free", order: [], total: 0},
+    "Table 4": {status: "Free", order: [], total: 0},
+};
+
+let menuItems = {
+    "Burger": 120,
+    "Pizza": 250,
+    "Coke": 50,
+    "Fries": 80
+};
+
+let salesHistory = [];
+
+// --------------------------
+// Functions
+// --------------------------
+function renderTables() {
+    const container = document.getElementById("tables");
+    container.innerHTML = "";
+    for(let name in tables){
+        let table = tables[name];
+        let div = document.createElement("div");
+        div.className = `table ${table.status}`;
+        div.innerHTML = `<h3>${name}</h3>
+                         <p>Total: ₹${table.total}</p>
+                         <button onclick="addOrder('${name}')">Add Order</button>
+                         <button onclick="billTable('${name}')">Bill</button>`;
+        container.appendChild(div);
+    }
+}
+
+function addOrder(tableName){
+    let table = tables[tableName];
+    let item = prompt("Enter item (Burger/Pizza/Coke/Fries):");
+    if(!menuItems[item]){
+        alert("Invalid item!");
+        return;
+    }
+    let qty = parseInt(prompt("Enter quantity:"));
+    if(isNaN(qty) || qty <= 0) {
+        alert("Invalid quantity!");
+        return;
+    }
+
+    table.order.push({item: item, qty: qty, price: menuItems[item]});
+    table.total += menuItems[item] * qty;
+    table.status = "Running";
+    renderTables();
+}
+
+function billTable(tableName){
+    let table = tables[tableName];
+    if(table.order.length === 0){
+        alert("No order to bill!");
+        return;
+    }
+
+    let billText = `BILL - ${tableName}\n\n`;
+    table.order.forEach(o => {
+        billText += `${o.item} x${o.qty} = ₹${o.price*o.qty}\n`;
+    });
+    billText += `\nGRAND TOTAL: ₹${table.total}`;
+    alert(billText);
+
+    // Save to sales history
+    salesHistory.push({
+        table: tableName,
+        order: [...table.order],
+        total: table.total,
+        time: new Date().toLocaleString()
+    });
+
+    // Reset table
+    table.order = [];
+    table.total = 0;
+    table.status = "Free";
+    renderTables();
+}
+
+// --------------------------
+// Init
+// --------------------------
+renderTables();
+</script>
+</body>
+</html>
